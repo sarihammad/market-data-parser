@@ -38,6 +38,11 @@ add_executable(parser_benchmark
 
 target_link_libraries(parser_benchmark PRIVATE market_parser Threads::Threads)
 
+# Header-only stream throughput benchmark (see README "Benchmarks")
+add_executable(stream_benchmark
+    src/stream_benchmark.cpp
+)
+
 # Test executable
 add_executable(parser_test
     test/test_parser.cpp
