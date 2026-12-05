@@ -80,7 +80,11 @@ public:
      * CPU pause instruction for spin loops
      */
     static void cpu_pause() noexcept {
+#if defined(__x86_64__)
         __builtin_ia32_pause();
+#elif defined(__aarch64__)
+        __builtin_arm_yield();
+#endif
     }
     
     /**

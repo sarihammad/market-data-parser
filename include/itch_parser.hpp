@@ -3,7 +3,9 @@
 #include "itch_protocol.hpp"
 #include <cstring>
 #include <optional>
+#if defined(__x86_64__)
 #include <immintrin.h>  // For SIMD intrinsics
+#endif
 
 namespace fast_market {
 
@@ -105,9 +107,17 @@ public:
      * Uses rdtsc for minimal overhead
      */
     [[gnu::always_inline]] static inline uint64_t get_timestamp_ns() noexcept {
+#if defined(__x86_64__)
         uint32_t lo, hi;
         __asm__ __volatile__ ("rdtsc" : "=a" (lo), "=d" (hi));
         return (static_cast<uint64_t>(hi) << 32) | lo;
+#elif defined(__aarch64__)
+        uint64_t v;
+        __asm__ __volatile__ ("mrs %0, cntvct_el0" : "=r"(v));  // ARM virtual counter, rdtsc analogue
+        return v;
+#else
+        return static_cast<uint64_t>(__builtin_readcyclecounter());
+#endif
     }
 
 private:
